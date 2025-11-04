@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mood Dashboard | SwasthyaAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <header>
+      <h1>Mood Dashboard</h1>
+      <a href="/">⬅ Back to Home</a>
+    </header>
+
+    <main>
+      {% if data %}
+        <table border="1" style="width:100%; text-align:center;">
+          <tr>
+            <th>ID</th>
+            <th>Text</th>
+            <th>Mood</th>
+          </tr>
+          {% for row in data %}
+          <tr>
+            <td>{{ row[0] }}</td>
+            <td>{{ row[1] }}</td>
+            <td>{{ row[2] }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p>No mood entries found yet. Try analyzing your mood!</p>
+      {% endif %}
+    </main>
+
+    <footer>
+      <p>✨ SwasthyaAI | Track your emotional growth ✨</p>
+    </footer>
+  </body>
+</html>

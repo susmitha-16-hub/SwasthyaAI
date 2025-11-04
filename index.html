@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwasthyaAI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <header>
+      <h1>🧘‍♀️ SwasthyaAI</h1>
+      <p>Your personal mental wellness companion</p>
+    </header>
+
+    <main>
+      <section class="mood-section">
+        <h2>How are you feeling today?</h2>
+        <form id="moodForm">
+          <textarea id="moodInput" placeholder="Describe your mood..." required></textarea>
+          <div class="voice-controls">
+            <button type="button" id="voiceBtn">🎤 Speak</button>
+            <span id="voiceStatus"></span>
+          </div>
+          <button type="submit">Analyze Mood</button>
+        </form>
+        <div id="result"></div>
+      </section>
+
+      <section class="dashboard-link">
+        <a href="/dashboard">📊 View Mood Dashboard</a>
+      </section>
+    </main>
+
+    <footer>
+      <p>✨ Powered by SwasthyaAI | Stay mindful, stay balanced ✨</p>
+    </footer>
+
+    <script>
+      // --- Mood Analysis Submit ---
+      document.getElementById("moodForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const moodText = document.getElementById("moodInput").value;
+        const response = await fetch("/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: moodText }),
+        });
+        const data = await response.json();
+
+        let conf = parseFloat(data.confidence);
+        if (!Number.isFinite(conf)) conf = 0.0;
+        if (conf > 1) conf = conf / 100;
+
+        document.getElementById("result").innerHTML = `
+          <h3>Mood Analysis:</h3>
+          <p><strong>Mood:</strong> ${data.mood}</p>
+          <p><strong>Confidence:</strong> ${(conf * 100).toFixed(1)}%</p>
+          <p><strong>Advice:</strong><br>${data.advice}</p>
+        `;
+      });
+
+      // --- Voice Recognition ---
+      const voiceBtn = document.getElementById("voiceBtn");
+      const voiceStatus = document.getElementById("voiceStatus");
+      const moodInput = document.getElementById("moodInput");
+
+      if ("webkitSpeechRecognition" in window || "SpeechRecognition" in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = "en-IN";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        voiceBtn.addEventListener("click", () => {
+          recognition.start();
+          voiceStatus.textContent = "🎙️ Listening...";
+        });
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          moodInput.value = transcript;
+          voiceStatus.textContent = "✅ Recognized: " + transcript;
+        };
+
+        recognition.onerror = (event) => {
+          voiceStatus.textContent = "⚠️ " + event.error;
+        };
+
+        recognition.onend = () => {
+          voiceStatus.textContent += " (done)";
+        };
+      } else {
+        voiceStatus.textContent = "❌ Speech recognition not supported in this browser.";
+      }
+    </script>
+  </body>
+</html>
